@@ -319,6 +319,12 @@ const UI = {
   shadowSm: "0 8px 18px rgba(2, 6, 23, 0.28)",
 };
 
+const STUDENT_GUIDE_URL =
+  "https://docs.google.com/document/d/1mCxRhXlmvY9GON8JiYvFf2r1DS4avKOQA1x_XUs3Q20/edit?usp=sharing";
+
+const STUDENT_GUIDE_ZH_URL =
+  "https://docs.google.com/document/d/10kT79xeDkiNigiJRTgNAiEzL51DJmYkYkxP_XGB4vgQ/edit?usp=sharing";
+
 function useViewport() {
   const [vp, setVp] = useState({
     width: typeof window === "undefined" ? 1600 : window.innerWidth,
@@ -1745,6 +1751,30 @@ function SmallTopButton({ children, onClick, disabled = false }) {
   );
 }
 
+function TopLinkButton({ children, href }) {
+  return (
+    <button
+      onClick={() => window.open(href, "_blank", "noopener,noreferrer")}
+      style={{
+        minHeight: 38,
+        borderRadius: 14,
+        border: `1px solid ${UI.border}`,
+        background:
+          "linear-gradient(180deg, rgba(30,41,59,0.96), rgba(15,23,42,0.94))",
+        color: UI.text,
+        fontWeight: 800,
+        fontSize: 14,
+        padding: "0 12px",
+        cursor: "pointer",
+        boxShadow: UI.shadowSm,
+        whiteSpace: "nowrap",
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
 export default function App() {
   const viewport = useViewport();
 
@@ -2742,16 +2772,22 @@ const rulesContent = rulesCopy[rulesLang] || rulesCopy.zh;
       >
         <div style={{ position: "relative", minHeight: 148 }}>
           <div
-            style={{
-              position: "absolute",
-              top: 0,
-              right: 0,
-              display: "flex",
-              gap: 8,
-            }}
-          >
-            {homePanel !== "menu" ? <SmallTopButton onClick={() => setHomePanel("menu")}>Menu</SmallTopButton> : null}
-          </div>
+  style={{
+    position: "absolute",
+    top: 0,
+    right: 0,
+    display: "flex",
+    gap: 8,
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
+  }}
+>
+  <TopLinkButton href={STUDENT_GUIDE_URL}>Student Guide</TopLinkButton>
+  <TopLinkButton href={STUDENT_GUIDE_ZH_URL}>學生指南</TopLinkButton>
+  {homePanel !== "menu" ? (
+    <SmallTopButton onClick={() => setHomePanel("menu")}>Menu</SmallTopButton>
+  ) : null}
+</div>
 
           <div
             style={{
@@ -3379,9 +3415,11 @@ const rulesContent = rulesCopy[rulesLang] || rulesCopy.zh;
                 minWidth: 0,
               }}
             >
-              <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
-                <SmallTopButton onClick={() => openHome("menu")}>Home</SmallTopButton>
-              </div>
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, flexWrap: "wrap" }}>
+  <TopLinkButton href={STUDENT_GUIDE_URL}>Student Guide</TopLinkButton>
+  <TopLinkButton href={STUDENT_GUIDE_ZH_URL}>學生指南</TopLinkButton>
+  <SmallTopButton onClick={() => openHome("menu")}>Home</SmallTopButton>
+</div>
               <Box
   tone="accent"
   style={{
