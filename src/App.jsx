@@ -2492,18 +2492,18 @@ const validation = challengeValidation.ok
     clearHistory();
 
     if (playerGamePoints > aiGamePoints) {
-      const currentIndex = STAGE_ORDER.indexOf(stage);
+  const currentIndex = STAGE_ORDER.indexOf(stage);
 
-      if (currentIndex === STAGE_ORDER.length - 1) {
-        setStageResult("cleared");
-        setFeedback("Campaign cleared.", "success");
-        return;
-      }
+  if (currentIndex === STAGE_ORDER.length - 1) {
+  setStageResult("campaignCleared");
+  setFeedback("Campaign cleared. Challenge mode unlocked.", "success");
+  return;
+}
 
-      setStageResult("advance");
-      setFeedback("Stage cleared.", "success");
-      return;
-    }
+  setStageResult("advance");
+  setFeedback("Stage cleared.", "success");
+  return;
+}
 
     setStageResult("retry");
     setFeedback("Stage failed.", "error");
@@ -2535,53 +2535,58 @@ const validation = challengeValidation.ok
     resetGameOnly(`Retry ${currentStage.name}. Game 1. Player turn.`);
   }
 
-  function handleTopRightAction() {
-    if (stageResult === "cleared") {
-      if (gameMode === "challenge") {
-        returnToChallengeMenu();
-      } else {
-        handleFullReset();
-      }
-      return;
-    }
-
-    if (stageResult === "advance") {
-  if (gameMode === "challenge") {
-    returnToChallengeMenu();
-  } else {
-    handleAdvanceStage();
+function handleTopRightAction() {
+  if (stageResult === "campaignCleared") {
+    openChallengeMenu();
+    setScreen("home");
+    return;
   }
-  return;
+
+  if (stageResult === "cleared") {
+    if (gameMode === "challenge") {
+      returnToChallengeMenu();
+    } else {
+      handleFullReset();
+    }
+    return;
+  }
+
+  if (stageResult === "advance") {
+    if (gameMode === "challenge") {
+      returnToChallengeMenu();
+    } else {
+      handleAdvanceStage();
+    }
+    return;
+  }
+
+  if (stageResult === "retry") {
+    handleRetryStage();
+    return;
+  }
+
+  if (winner && gameNumber < GAMES_PER_STAGE) {
+    handleNextGame();
+    return;
+  }
+
+  if (winner && gameNumber === GAMES_PER_STAGE && !stageResult) {
+    handleResolveStage();
+    return;
+  }
+
+  restartCurrentGame();
 }
-
-    if (stageResult === "retry") {
-      handleRetryStage();
-      return;
-    }
-
-    if (winner && gameNumber < GAMES_PER_STAGE) {
-      handleNextGame();
-      return;
-    }
-
-    if (winner && gameNumber === GAMES_PER_STAGE && !stageResult) {
-      handleResolveStage();
-      return;
-    }
-
-    restartCurrentGame();
-  }
 
   function getTopRightLabel() {
-    if (stageResult === "cleared") return gameMode === "challenge" ? "Back to Challenge" : "Restart Campaign";
-    if (stageResult === "advance") {
-  return gameMode === "challenge" ? "Back to Challenge" : "Next Stage";
+  if (stageResult === "campaignCleared") return "Go to Challenges";
+  if (stageResult === "cleared") return gameMode === "challenge" ? "Back to Challenge" : "Restart Campaign";
+  if (stageResult === "advance") return gameMode === "challenge" ? "Back to Challenge" : "Next Stage";
+  if (stageResult === "retry") return "Retry Stage";
+  if (winner && gameNumber < GAMES_PER_STAGE) return "Next Game";
+  if (winner && gameNumber === GAMES_PER_STAGE && !stageResult) return "Resolve Stage";
+  return "Restart Game";
 }
-    if (stageResult === "retry") return "Restart Stage";
-    if (winner && gameNumber < GAMES_PER_STAGE) return "Next Game";
-    if (winner && gameNumber === GAMES_PER_STAGE && !stageResult) return "Resolve Stage";
-    return "Restart This Game";
-  }
 
   const canAct = turn === "player" && !winner && !stageResult;
   const playLabel = preview.displayFormula || "(empty)";

@@ -249,6 +249,17 @@ function preferCommonAcidForOrdered(formula) {
     [/^ClO2H$/, "HClO2"],
     [/^ClO3H$/, "HClO3"],
     [/^ClO4H$/, "HClO4"],
+
+    [/^BrOH$/, "HBrO"],
+    [/^BrO2H$/, "HBrO2"],
+    [/^BrO3H$/, "HBrO3"],
+    [/^BrO4H$/, "HBrO4"],
+
+    [/^IOH$/, "HIO"],
+    [/^IO2H$/, "HIO2"],
+    [/^IO3H$/, "HIO3"],
+    [/^IO4H$/, "HIO4"],
+
     [/^NO2H$/, "HNO2"],
     [/^NO3H$/, "HNO3"],
     [/^CO3H2$/, "H2CO3"],
@@ -311,6 +322,19 @@ function generateIonicCandidates(selectedValues) {
       if (matchesSelectedValues(candidate, selectedValues)) {
         pushUnique(candidates, seen, candidate);
       }
+    }
+  }
+
+  return candidates;
+}
+
+function generateAcidCandidates(selectedValues) {
+  const seen = new Set();
+  const candidates = [];
+
+  for (const acid of COMMON_ACIDS_SET) {
+    if (matchesSelectedValues(acid, selectedValues)) {
+      pushUnique(candidates, seen, acid);
     }
   }
 
@@ -578,12 +602,13 @@ function buildFormulaAuto(tokens, chosenFive, validateFn) {
 
   const selectedValues = normalizeValues(tokens, chosenFive);
 
-  const candidates = [
-    ...generateElementalCandidates(selectedValues),
-    ...generateIonicCandidates(selectedValues),
-    ...generateTwoElementCovalentCandidates(selectedValues),
-    ...generateSingleCarbonCandidates(selectedValues, validateFn),
-  ];
+const candidates = [
+  ...generateElementalCandidates(selectedValues),
+  ...generateIonicCandidates(selectedValues),
+  ...generateAcidCandidates(selectedValues),
+  ...generateTwoElementCovalentCandidates(selectedValues),
+  ...generateSingleCarbonCandidates(selectedValues, validateFn),
+];
 
   const seen = new Set();
   const uniqueCandidates = candidates.filter((candidate) => {
